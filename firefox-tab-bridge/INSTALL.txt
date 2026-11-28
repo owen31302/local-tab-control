@@ -1,4 +1,4 @@
-Firefox Tab Controls Linux Companion 1.4.0
+Local Tab Control Linux Companion 1.4.0
 Linux companion service setup
 
 Requirements
@@ -19,7 +19,7 @@ Install and pair
 
   The service starts with your Linux user session. A permanently installed
   add-on keeps its pairing after Firefox restarts. Keep the code private.
-  Companion 1.4.0 works with Firefox Tab Controls 1.4.1. The labels in
+  Companion 1.4.0 works with Local Tab Control 1.4.2. The labels in
   this guide are for the English add-on interface introduced in 1.4.1.
 
 Test the connection
