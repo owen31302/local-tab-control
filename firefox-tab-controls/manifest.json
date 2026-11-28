@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Firefox Tab Controls",
-  "version": "1.4.1",
+  "name": "Local Tab Control",
+  "version": "1.4.2",
   "description": "Read and control Firefox tabs through a local companion service.",
   "permissions": [
     "activeTab",
@@ -10,7 +10,7 @@
     "alarms"
   ],
   "action": {
-    "default_title": "Firefox Tab Controls",
+    "default_title": "Local Tab Control",
     "default_popup": "popup.html"
   },
   "browser_specific_settings": {
