@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>目前分頁控制</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="control-page.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <h1 id="title">目前分頁</h1>
+  <div class="actions">
+    <button type="button" data-action="top">到頁首</button>
+    <button type="button" data-action="bottom">到頁尾</button>
+    <button type="button" data-action="highlight">標示標題</button>
+    <button type="button" data-action="clear">清除標示</button>
+  </div>
+  <form id="pair">
+    <p id="pair-info">配對後，這個擴充功能可把指定頁面的網址、文字及控制項資訊送到同一台電腦的本機服務。</p>
+    <label for="code">本機連線碼</label>
+    <input id="code" aria-describedby="pair-info" required pattern="[a-f0-9]{32}" autocomplete="off" spellcheck="false">
+    <button type="submit">配對並授權一般網站</button>
+    <button type="button" id="disconnect">中斷連線</button>
+  </form>
+  <p id="status" role="status"></p>
+</body>
+</html>
