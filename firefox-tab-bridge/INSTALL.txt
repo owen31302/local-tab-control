@@ -1,4 +1,4 @@
-Firefox Tab Controls 1.4.0
+Firefox Tab Controls Linux Companion 1.4.0
 Linux companion service setup
 
 Requirements
@@ -14,14 +14,13 @@ Install and pair
      extension manifest at about:debugging#/runtime/this-firefox.
   4. Display the local pairing code:
        "$HOME/.local/bin/firefox-tab-bridge" pair
-  5. Open the Firefox toolbar add-on, paste the code, choose the pair and
-     authorize button, and grant the requested website access.
+  5. Open the Firefox toolbar add-on, paste the code into Pairing code,
+     select Pair and allow website access, and grant website access.
 
   The service starts with your Linux user session. A permanently installed
   add-on keeps its pairing after Firefox restarts. Keep the code private.
-  The current Firefox add-on's toolbar interface uses Traditional Chinese.
-  The pairing field is 本機連線碼, the pair button is 配對並授權一般網站,
-  and the disconnect button is 中斷連線.
+  Companion 1.4.0 works with Firefox Tab Controls 1.4.1. The labels in
+  this guide are for the English add-on interface introduced in 1.4.1.
 
 Test the connection
   Open http://127.0.0.1:47653/test in Firefox and leave the tab active.
