@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Firefox Local Test Page</title>
+<h1>Firefox Local Test Page</h1>
+<label for="demo">Test text</label>
+<input id="demo" type="text">
+<button id="check" type="button">Verify test text</button>
+<p id="result" role="status">Waiting for the test</p>
+<script>
+document.querySelector("#check").addEventListener("click", () => {
+  const valid = document.querySelector("#demo").value === "Firefox bridge test";
+  document.querySelector("#result").textContent = valid ? "Click and form fill succeeded." : "The test text did not match.";
+});
+</script>
+</html>

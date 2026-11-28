@@ -1,0 +1,59 @@
+Firefox Tab Controls 1.4.0
+Linux companion service setup
+
+Requirements
+  Desktop Firefox 142 or later, Python 3.10 or later, and a Linux desktop
+  session with systemd user services. Run the installer as your regular
+  desktop user. The installer does not need sudo.
+
+Install and pair
+  1. Extract the Linux companion ZIP and open a terminal in that folder.
+  2. Run:
+       sh ./install-linux.sh
+  3. Install the Firefox add-on. For development or review, load the
+     extension manifest at about:debugging#/runtime/this-firefox.
+  4. Display the local pairing code:
+       "$HOME/.local/bin/firefox-tab-bridge" pair
+  5. Open the Firefox toolbar add-on, paste the code, choose the pair and
+     authorize button, and grant the requested website access.
+
+  The service starts with your Linux user session. A permanently installed
+  add-on keeps its pairing after Firefox restarts. Keep the code private.
+  The current Firefox add-on's toolbar interface uses Traditional Chinese.
+  The pairing field is 本機連線碼, the pair button is 配對並授權一般網站,
+  and the disconnect button is 中斷連線.
+
+Test the connection
+  Open http://127.0.0.1:47653/test in Firefox and leave the tab active.
+  Run:
+
+    ctl="$HOME/.local/bin/firefox-tab-bridge"
+    "$ctl" status
+    snapshot="$(mktemp)"
+    "$ctl" read http://127.0.0.1:47653/test > "$snapshot"
+    cat "$snapshot"
+    printf '%s' 'Firefox bridge test' | "$ctl" fill "$snapshot" 0
+    "$ctl" click "$snapshot" 1
+    "$ctl" read http://127.0.0.1:47653/test
+    rm -f "$snapshot"
+
+  The final response should contain "Click and form fill succeeded."
+  For other pages, choose a control index from a fresh read result.
+  Specify the page URL without its query string or fragment. CLI read
+  results can contain page data. Use a private temporary file if you save one.
+
+Stop and troubleshoot
+  Use the toolbar's disconnect button to remove pairing and website access.
+  To stop the service and disable startup at login, run:
+    systemctl --user disable --now codex-firefox-bridge.service
+
+  To inspect service status, run:
+    systemctl --user status codex-firefox-bridge.service
+
+  If an existing development service already provides the current protocol,
+  you can keep using it. Only one service can listen on 127.0.0.1:47653.
+  The installer stops if a different service with the same name is installed.
+  Firefox restricts extension access to internal pages and some Mozilla sites.
+
+License
+  MIT. See LICENSE.
