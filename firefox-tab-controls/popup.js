@@ -5,11 +5,11 @@ const buttons = [...document.querySelectorAll("button[data-action]")];
 async function initialize() {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   if (!Number.isInteger(tab?.id)) {
-    status.textContent = "找不到目前分頁。";
+    status.textContent = "No active tab found.";
     return;
   }
 
-  title.textContent = tab.title || "目前分頁";
+  title.textContent = tab.title || "Current tab";
   async function run(action) {
     try {
       const [result] = await browser.scripting.executeScript({
@@ -17,9 +17,9 @@ async function initialize() {
         func: controlPage,
         args: [action]
       });
-      status.textContent = result?.result || "這個分頁無法執行操作。";
+      status.textContent = result?.result || "This action is unavailable in the current tab.";
     } catch {
-      status.textContent = "無法操作這個頁面。請在一般網頁重新開啟擴充功能。";
+      status.textContent = "This page cannot be controlled. Open the add-on on a regular website.";
     }
   }
 
@@ -34,14 +34,14 @@ for (const button of buttons) {
   button.disabled = true;
 }
 initialize().catch(() => {
-  status.textContent = "無法讀取目前分頁。";
+  status.textContent = "Could not read the current tab.";
 });
 
 const field = document.querySelector("#code");
 
 async function updatePairingStatus() {
   const { bridgeCode } = await browser.storage.local.get("bridgeCode");
-  status.textContent = bridgeCode ? "已配對。遠端操作適用於目前使用的 Firefox 分頁。" : "";
+  status.textContent = bridgeCode ? "Paired. Commands apply to the active Firefox tab." : "";
 }
 
 document.querySelector("#pair").addEventListener("submit", async event => {
@@ -53,13 +53,13 @@ document.querySelector("#pair").addEventListener("submit", async event => {
       origins: ["http://*/*", "https://*/*"]
     });
     if (!granted) {
-      status.textContent = "尚未授權網站存取。";
+      status.textContent = "Website access was not granted.";
       return;
     }
     await browser.runtime.sendMessage({ type: "pair", code });
     await updatePairingStatus();
   } catch {
-    status.textContent = "配對失敗。請確認本機服務與連線碼。";
+    status.textContent = "Pairing failed. Check the local service and pairing code.";
   }
 });
 
@@ -67,9 +67,9 @@ document.querySelector("#disconnect").addEventListener("click", async () => {
   try {
     await browser.runtime.sendMessage({ type: "disconnect" });
     await browser.permissions.remove({ origins: ["http://*/*", "https://*/*"] });
-    status.textContent = "已中斷連線並移除網站授權。";
+    status.textContent = "Disconnected. Website access was revoked.";
   } catch {
-    status.textContent = "無法完成中斷操作。";
+    status.textContent = "Could not complete disconnection.";
   }
 });
 

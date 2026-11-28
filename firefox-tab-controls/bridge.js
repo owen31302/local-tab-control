@@ -36,7 +36,7 @@ async function controlActiveTab(action, options = {}) {
     await browser.tabs.update(tabs[(index + offset + tabs.length) % tabs.length].id, {
       active: true
     });
-    return "已切換分頁。";
+    return "Switched tabs.";
   }
   const interaction = INTERACTIONS.includes(action);
   if ((!PAGE_ACTIONS.includes(action) && !interaction) || !/^https?:/.test(tab.url || "")) {
@@ -84,13 +84,13 @@ async function poll() {
       result = await controlActiveTab(action, options);
     } catch (error) {
       const messages = {
-        NO_TAB: "找不到可操作的前景分頁。",
-        UNAVAILABLE_PAGE: "Firefox 未提供目前分頁的網址，或目前分頁不是一般網頁。",
-        WRONG_PAGE: "目前分頁和指定的網頁不同，已取消操作。",
-        NO_RESULT: "Firefox 已接收操作，但頁面未回傳結果。"
+        NO_TAB: "No eligible active tab was found.",
+        UNAVAILABLE_PAGE: "Firefox did not expose the active tab's address, or the tab is not a regular website.",
+        WRONG_PAGE: "The active tab does not match the requested page. The action was canceled.",
+        NO_RESULT: "Firefox received the action, but the page returned no result."
       };
       result = Object.hasOwn(messages, error.message)
-        ? messages[error.message] : "Firefox 拒絕執行此頁面的操作。";
+        ? messages[error.message] : "Firefox could not perform this action on the current page.";
     }
     await request(id ? `/result/${id}` : "/result", bridgeCode,
       id ? JSON.stringify(result) : result);

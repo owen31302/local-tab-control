@@ -3,18 +3,18 @@ function controlPage(action) {
   switch (action) {
     case "top":
       window.scrollTo({ top: 0, behavior: "instant" });
-      return "已移到頁首。";
+      return "Scrolled to the top.";
     case "bottom":
       window.scrollTo({
         top: document.scrollingElement.scrollHeight,
         behavior: "instant"
       });
-      return "已移到頁尾。";
+      return "Scrolled to the bottom.";
     case "highlight": {
       const heading = [...document.querySelectorAll("h1, [role='heading'][aria-level='1']")]
         .find(element => element.getClientRects().length > 0);
       if (!heading) {
-        return "這一頁沒有可見的主標題。";
+        return "No visible main heading found.";
       }
 
       document.getElementById(markerId)?.remove();
@@ -25,11 +25,11 @@ function controlPage(action) {
       marker.style.color = "#c2410c";
       heading.prepend(marker);
       heading.scrollIntoView({ block: "center", behavior: "instant" });
-      return "已標示主標題。";
+      return "Marked the main heading.";
     }
     case "clear":
       document.getElementById(markerId)?.remove();
-      return "已清除標示。";
+      return "Cleared the heading mark.";
     default:
       throw new Error("Unknown action");
   }

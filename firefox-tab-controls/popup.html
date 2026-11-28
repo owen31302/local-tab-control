@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>目前分頁控制</title>
+  <title>Firefox Tab Controls</title>
   <link rel="stylesheet" href="popup.css">
   <script src="control-page.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <h1 id="title">目前分頁</h1>
+  <h1 id="title">Current tab</h1>
   <div class="actions">
-    <button type="button" data-action="top">到頁首</button>
-    <button type="button" data-action="bottom">到頁尾</button>
-    <button type="button" data-action="highlight">標示標題</button>
-    <button type="button" data-action="clear">清除標示</button>
+    <button type="button" data-action="top">Scroll to top</button>
+    <button type="button" data-action="bottom">Scroll to bottom</button>
+    <button type="button" data-action="highlight">Mark heading</button>
+    <button type="button" data-action="clear">Clear mark</button>
   </div>
   <form id="pair">
-    <p id="pair-info">配對後，這個擴充功能可把指定頁面的網址、文字及控制項資訊送到同一台電腦的本機服務。</p>
-    <label for="code">本機連線碼</label>
+    <p id="pair-info">After pairing, the add-on can send the requested page's address, text, and control details to the companion service on this computer.</p>
+    <label for="code">Pairing code</label>
     <input id="code" aria-describedby="pair-info" required pattern="[a-f0-9]{32}" autocomplete="off" spellcheck="false">
-    <button type="submit">配對並授權一般網站</button>
-    <button type="button" id="disconnect">中斷連線</button>
+    <button type="submit">Pair and allow website access</button>
+    <button type="button" id="disconnect">Disconnect</button>
   </form>
   <p id="status" role="status"></p>
 </body>

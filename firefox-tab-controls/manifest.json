@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "目前分頁控制",
-  "version": "1.4.0",
-  "description": "透過本機服務讀取及操作 Firefox 分頁。",
+  "name": "Firefox Tab Controls",
+  "version": "1.4.1",
+  "description": "Read and control Firefox tabs through a local companion service.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -10,7 +10,7 @@
     "alarms"
   ],
   "action": {
-    "default_title": "目前分頁控制",
+    "default_title": "Firefox Tab Controls",
     "default_popup": "popup.html"
   },
   "browser_specific_settings": {
