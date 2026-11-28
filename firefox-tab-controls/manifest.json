@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "目前分頁控制",
+  "version": "1.4.0",
+  "description": "透過本機服務讀取及操作 Firefox 分頁。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "action": {
+    "default_title": "目前分頁控制",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "current-tab-controls@local.invalid",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "browsingActivity",
+          "websiteContent",
+          "websiteActivity"
+        ]
+      }
+    }
+  },
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "scripts": [
+      "control-page.js",
+      "page-interaction.js",
+      "bridge.js"
+    ]
+  },
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}
