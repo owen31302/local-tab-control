@@ -4,9 +4,9 @@ Read visible page content, click supported controls, and fill standard text fiel
 
 ## Installation
 
-Download the Linux companion ZIP from [Releases](https://github.com/owen31302/firefox-tab-controls/releases), extract it, and follow `INSTALL.txt`. The package includes the installer, command-line client, and a local test page. It requires desktop Firefox 142 or later, Python 3.10 or later, and a systemd user session.
+Download the Linux companion ZIP from [Releases](https://github.com/owen31302/firefox-tab-controls/releases), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.txt). The package includes the installer, command-line client, and a local test page. It requires desktop Firefox 142 or later, Python 3.10 or later, and a systemd user session.
 
-The Firefox add-on is pending Mozilla signing. The current toolbar interface is available in Traditional Chinese.
+The Firefox add-on is pending Mozilla signing. Add-on version 1.4.1 has an English toolbar interface and works with the v1.4.0 Linux companion.
 
 ## Privacy
 
