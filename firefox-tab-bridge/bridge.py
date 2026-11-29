@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import time
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from subprocess import SubprocessError
@@ -13,6 +14,14 @@ HOST = "127.0.0.1"
 PORT = 47653
 TEST_PAGE = f"http://{HOST}:{PORT}/test"
 ACTIONS = {"top", "bottom", "highlight", "clear", "next-tab", "previous-tab"}
+TRACKED_ACTIONS = {
+    "read-page", "video-stats", "click", "fill", "reload", "context-menu", "right-click",
+    "right-click-test", "open-url", "click-wait", "upload", "locate", "click-locator",
+    "screenshot", "download", "wait-popup", "list-tabs", "switch-tab", "press-key",
+    "browser-shortcut", "click-download", "wait-for", "wait-all", "form-control",
+    "close-tab", "scroll-to", "focus-element", "double-click", "type-text",
+}
+NATIVE_ACTIONS = {"right-click", "right-click-test"}
 
 
 def load_code():
@@ -31,11 +40,74 @@ def load_code():
 
 
 CODE = None
-pending = None
-receipts = {}
 native_arm_file = Path.home() / ".local/state/codex-firefox-bridge/native-test-until"
 started_at = time.monotonic()
-native_request = None
+
+
+@dataclass
+class Receipt:
+    action: str
+    expires_at: float
+    native_target: tuple[str, float] | None = None
+    result: bytes | None = None
+
+
+class CommandQueue:
+    """Track the one pending command and the results callers have yet to collect."""
+
+    def __init__(self):
+        self._pending = None
+        self._receipts = {}
+        self._native_id = None
+
+    def expire_receipts(self, now):
+        for request_id, receipt in list(self._receipts.items()):
+            if now >= receipt.expires_at:
+                del self._receipts[request_id]
+        if self._native_id not in self._receipts:
+            self._native_id = None
+
+    def is_busy(self, now):
+        return self._pending is not None and now < self._pending[1]
+
+    def has_native_request(self):
+        return self._native_id is not None
+
+    def enqueue(self, action, now, options=None, native_target=None):
+        if self.is_busy(now):
+            return None
+        command = {"action": action}
+        if options is not None:
+            request_id = secrets.token_hex(16)
+            command.update(id=request_id, options=options)
+            self._receipts[request_id] = Receipt(action, now + 90, native_target)
+            if native_target is not None:
+                self._native_id = request_id
+        self._pending = (command, now + 45)
+        return command
+
+    def poll(self, now):
+        command = self._pending[0] if self.is_busy(now) else {"action": None}
+        self._pending = None
+        return command
+
+    def receipt(self, request_id):
+        return self._receipts.get(request_id)
+
+    def take_native_target(self, request_id):
+        if request_id != self._native_id:
+            return None
+        self._native_id = None
+        return self._receipts[request_id].native_target
+
+    def complete(self, request_id, result):
+        self._receipts[request_id].result = result
+
+    def discard_receipt(self, request_id):
+        del self._receipts[request_id]
+
+
+commands = CommandQueue()
 
 
 def native_grant(now, page):
@@ -49,6 +121,34 @@ def native_grant(now, page):
     except (OSError, KeyError, TypeError, ValueError):
         pass
     return None
+
+
+def native_click_result(action, native_target, decoded, body):
+    if isinstance(decoded, str):
+        return body
+    if not isinstance(decoded, dict):
+        return json.dumps("Firefox did not return a right-click result.").encode()
+
+    page, grant = native_target
+    try:
+        from native_click import right_click
+
+        point = decoded.get("nativePoint")
+        title = decoded.get("title")
+        if (not isinstance(point, list) or len(point) != 2 or
+                any(type(value) is not int or not -32768 <= value <= 32767 for value in point) or
+                not isinstance(title, str) or not 0 < len(title) <= 512):
+            raise ValueError("Firefox did not provide a valid target position and title.")
+
+        def consume_grant():
+            if native_grant(time.monotonic(), page) != grant:
+                raise ValueError("The native right-click permission expired or changed.")
+            native_arm_file.unlink()
+
+        right_click(*point, title=title, consume=consume_grant)
+        return json.dumps({"performed": action}).encode()
+    except (ImportError, OSError, ValueError, SubprocessError) as error:
+        return json.dumps(str(error)).encode()
 
 
 class BridgeHandler(BaseHTTPRequestHandler):
@@ -119,7 +219,6 @@ footer { bottom: 0; background: #993366; }
                      "text/html; charset=utf-8")
 
     def do_POST(self):
-        global pending, native_request
         if self.path == "/test/upload":
             expected = b"Local Tab Control upload test\n"
             if (self.headers.get("Origin") != f"http://{HOST}:{PORT}" or
@@ -152,119 +251,86 @@ footer { bottom: 0; background: #993366; }
             return
 
         now = time.monotonic()
-        for request_id, (expiry, _, _) in list(receipts.items()):
-            if now >= expiry:
-                del receipts[request_id]
+        commands.expire_receipts(now)
 
         if self.path == "/poll":
-            command = {"action": None}
-            if pending is not None:
-                queued, expiry = pending
-                pending = None
-                if now < expiry:
-                    command = queued
-            self.respond(200, json.dumps(command).encode())
+            self.respond(200, json.dumps(commands.poll(now)).encode())
             return
 
         route, _, suffix = self.path[1:].partition("/")
-        if route == "result" and suffix in receipts:
-            expiry, result, action_type = receipts[suffix]
+        if route == "result":
+            self.store_result(suffix)
+        elif route == "receipt":
+            self.send_receipt(suffix)
+        elif route == "queue" and suffix in ACTIONS | TRACKED_ACTIONS:
+            self.queue_command(suffix, now)
+        else:
+            self.send_error(404)
+
+    def store_result(self, request_id):
+        receipt = commands.receipt(request_id)
+        if receipt is None:
+            self.send_error(404)
+            return
+        try:
+            limit = {"screenshot": 8_000_100, "list-tabs": 1_000_000}.get(receipt.action, 48_000)
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= limit:
+                raise ValueError()
+            body = self.rfile.read(length)
+            decoded = json.loads(body)
+        except ValueError:
+            self.send_error(400)
+            return
+        if receipt.result is None:
+            native_target = commands.take_native_target(request_id)
+            if native_target is not None:
+                body = native_click_result(receipt.action, native_target, decoded, body)
+            commands.complete(request_id, body)
+        self.respond(204)
+
+    def send_receipt(self, request_id):
+        receipt = commands.receipt(request_id)
+        if receipt is None:
+            self.send_error(404)
+        elif receipt.result is None:
+            self.respond(202)
+        else:
+            self.respond(200, receipt.result)
+            commands.discard_receipt(request_id)
+
+    def queue_command(self, action, now):
+        options = None
+        native_target = None
+        if action in TRACKED_ACTIONS:
             try:
                 length = int(self.headers.get("Content-Length", "0"))
-                limit = {"screenshot": 8_000_100, "list-tabs": 1_000_000}.get(action_type, 48_000)
-                if not 0 < length <= limit:
-                    raise ValueError()
-                body = self.rfile.read(length)
-                decoded = json.loads(body)
-            except ValueError:
-                self.send_error(400)
-                return
-            if result is None:
-                if native_request is not None and suffix == native_request[0]:
-                    _, action, page, grant = native_request
-                    native_request = None
-                    if isinstance(decoded, dict):
-                        try:
-                            from native_click import right_click
-
-                            point = decoded.get("nativePoint")
-                            title = decoded.get("title")
-                            if (not isinstance(point, list) or len(point) != 2 or
-                                    any(type(value) is not int or not -32768 <= value <= 32767
-                                        for value in point) or
-                                    not isinstance(title, str) or not 0 < len(title) <= 512):
-                                raise ValueError("Firefox did not provide a valid target position and title.")
-
-                            def consume_grant():
-                                if native_grant(time.monotonic(), page) != grant:
-                                    raise ValueError("The native right-click permission expired or changed.")
-                                native_arm_file.unlink()
-
-                            right_click(*point, title=title, consume=consume_grant)
-                            body = json.dumps({"performed": action}).encode()
-                        except (ImportError, OSError, ValueError, SubprocessError) as error:
-                            body = json.dumps(str(error)).encode()
-                    elif not isinstance(decoded, str):
-                        body = json.dumps("Firefox did not return a right-click result.").encode()
-                receipts[suffix] = (expiry, body, action_type)
-            self.respond(204)
-            return
-
-        if route == "receipt" and suffix in receipts:
-            _, result, _ = receipts[suffix]
-            if result is None:
-                self.respond(202)
-            else:
-                self.respond(200, result)
-                del receipts[suffix]
-            return
-
-        if route == "queue" and suffix in ACTIONS:
-            if pending is not None and now < pending[1]:
-                self.send_error(409, "Another Firefox command is waiting in the queue")
-                return
-            pending = ({"action": suffix}, now + 45)
-            self.respond(204)
-            return
-
-        if route == "queue" and suffix in {"read-page", "video-stats", "click", "fill",
-                                          "reload", "context-menu", "right-click-test", "right-click",
-                                          "open-url", "click-wait", "upload", "locate", "click-locator",
-                                          "screenshot", "download", "wait-popup", "list-tabs", "switch-tab",
-                                          "press-key", "browser-shortcut", "click-download", "wait-for",
-                                          "wait-all", "form-control", "close-tab", "scroll-to",
-                                          "focus-element", "double-click", "type-text"}:
-            try:
-                length = int(self.headers.get("Content-Length", "0"))
-                limit = 1_410_000 if suffix == "upload" else 8192
+                limit = 1_410_000 if action == "upload" else 8192
                 if not 0 < length <= limit:
                     raise ValueError()
                 options = json.loads(self.rfile.read(length))
-                if not isinstance(options, dict) or (suffix not in {"list-tabs", "switch-tab"} and
+                if not isinstance(options, dict) or (action not in {"list-tabs", "switch-tab"} and
                                                      not isinstance(options.get("page"), str)):
                     raise ValueError()
             except ValueError:
                 self.send_error(400)
                 return
-            if pending is not None and now < pending[1]:
-                self.send_error(409)
+        if action in NATIVE_ACTIONS and not commands.is_busy(now):
+            page = options["page"]
+            grant = native_grant(now, page)
+            if (grant is None or (action == "right-click-test" and page != TEST_PAGE) or
+                    commands.has_native_request()):
+                self.send_error(409, "Enable one right-click for the requested page from your terminal first")
                 return
-            native = suffix in {"right-click", "right-click-test"}
-            if native:
-                grant = native_grant(now, options["page"])
-                if (grant is None or (suffix == "right-click-test" and options["page"] != TEST_PAGE) or
-                        (native_request is not None and native_request[0] in receipts)):
-                    self.send_error(409, "Enable one right-click for the requested page from your terminal first")
-                    return
-            request_id = secrets.token_hex(16)
-            pending = ({"action": suffix, "id": request_id, "options": options}, now + 45)
-            receipts[request_id] = (now + 90, None, suffix)
-            if native:
-                native_request = (request_id, suffix, options["page"], grant)
-            self.respond(202, json.dumps({"id": request_id}).encode())
-            return
+            native_target = (page, grant)
 
-        self.send_error(404)
+        queued = commands.enqueue(action, now, options, native_target)
+        if queued is None:
+            self.send_error(409, "Another Firefox command is waiting in the queue" if options is None else None)
+        elif options is None:
+            self.respond(204)
+        else:
+            self.respond(202, json.dumps({"id": queued["id"]}).encode())
 
     def log_message(self, format, *args):
         pass
