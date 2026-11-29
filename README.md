@@ -38,6 +38,20 @@ Download the [Linux companion ZIP](https://github.com/owen31302/local-tab-contro
 
 For development, Firefox can load `firefox-tab-controls/manifest.json` through `about:debugging`. Run `firefox-tab-bridge --help` to list commands.
 
+## Tested environment
+
+Local Tab Control was tested on an older desktop with this configuration:
+
+| Component | Test machine |
+| --- | --- |
+| Operating system | Linux Mint 22.3 (Zena), 64-bit |
+| Browser | Firefox 161.0 |
+| CPU | Intel Core i5-650 at 3.20 GHz (2 cores, 4 threads) |
+| Memory | 7.4 GiB usable RAM |
+| Graphics | Intel integrated graphics |
+
+This is a tested configuration. See [Requirements](#requirements) for the software needed to run the project. The setup was built to reuse an already-open Firefox session on older hardware, keeping signed-in tabs available without launching a separate automation browser.
+
 ## Privacy
 
 The companion listens on loopback at `127.0.0.1` and authenticates commands with a pairing code. Requested text, screenshots, and form and tab data can be shared with the paired local client. The project includes no telemetry or cloud service. Use the toolbar’s On/Off switch to pause or resume local commands while keeping the pairing. To remove the pairing and revoke website permissions, choose Disconnect under Settings.
