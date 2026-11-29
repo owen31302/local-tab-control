@@ -18,8 +18,9 @@ Set up Local Tab Control on this Linux computer.
 
 Download the Linux companion ZIP from
 https://github.com/owen31302/local-tab-control/releases/tag/v1.4.3
-and follow the included INSTALL.txt. Run the installer as my regular
-user and check that the local service is running.
+and follow the installation guide at
+https://github.com/owen31302/local-tab-control/blob/main/firefox-tab-bridge/INSTALL.md.
+Run the installer as my regular user and check that the local service is running.
 
 Tell me how to display the pairing code in my local terminal. Wait
 for me to enter it in the Firefox extension and approve website access.
