@@ -8,7 +8,7 @@ Read and interact with pages in your existing Firefox session using a command-li
 
 ## Requirements
 
-Desktop Firefox 142 or later on Linux, Python 3.10 or later, and a systemd user session. The Firefox extension and its companion must run on the same computer. Use the v1.4.3 companion with the v1.4.3 extension.
+Desktop Firefox 142 or later on Linux, Python 3.10 or later, and a systemd user session. The Firefox extension and its companion must run on the same computer. Use the v1.4.4 companion with the v1.4.4 extension.
 
 ## Quick setup with Codex
 
@@ -21,7 +21,7 @@ Desktop Firefox 142 or later on Linux, Python 3.10 or later, and a systemd user 
 Set up Local Tab Control on this Linux computer.
 
 Download the Linux companion ZIP from
-https://github.com/owen31302/local-tab-control/releases/tag/v1.4.3
+https://github.com/owen31302/local-tab-control/releases/tag/v1.4.4
 and follow the installation guide at
 https://github.com/owen31302/local-tab-control/blob/main/firefox-tab-bridge/INSTALL.md.
 Run the installer as my regular user and check that the local service is running.
@@ -36,7 +36,7 @@ test page and tell me whether the connection works.
 
 ## Manual installation
 
-Download the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.3/local-tab-control-linux-1.4.3.zip), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.md).
+Download the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.4/local-tab-control-linux-1.4.4.zip), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.md).
 
 For development, Firefox can load `firefox-tab-controls/manifest.json` through `about:debugging`. Run `firefox-tab-bridge --help` to list commands.
 

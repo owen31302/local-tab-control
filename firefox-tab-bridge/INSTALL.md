@@ -1,6 +1,6 @@
 # Install the Local Tab Control companion on Linux
 
-Use companion version 1.4.3 with Local Tab Control 1.4.3. The companion and Firefox must run on the same computer.
+Use companion version 1.4.4 with Local Tab Control 1.4.4. The companion and Firefox must run on the same computer.
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Use companion version 1.4.3 with Local Tab Control 1.4.3. The companion and Fire
 
 ## 1. Install the companion
 
-Download and extract the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.3/local-tab-control-linux-1.4.3.zip). Open a terminal in the extracted folder and run the installer as your regular desktop user, without `sudo`.
+Download and extract the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.4/local-tab-control-linux-1.4.4.zip). Open a terminal in the extracted folder and run the installer as your regular desktop user, without `sudo`.
 
 ```sh
 sh ./install-linux.sh
