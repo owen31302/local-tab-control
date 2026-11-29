@@ -4,23 +4,27 @@
   <meta charset="utf-8">
   <title>Local Tab Control</title>
   <link rel="stylesheet" href="popup.css">
-  <script src="control-page.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
 <body>
-  <h1 id="title">Current tab</h1>
-  <div class="actions">
-    <button type="button" data-action="top">Scroll to top</button>
-    <button type="button" data-action="bottom">Scroll to bottom</button>
-    <button type="button" data-action="highlight">Mark heading</button>
-    <button type="button" data-action="clear">Clear mark</button>
-  </div>
-  <form id="pair">
+  <h1>Local Tab Control</h1>
+  <section id="paired" hidden>
+    <label class="switch-row">
+      <span>Local control</span>
+      <input id="enabled" type="checkbox" role="switch" aria-describedby="connection">
+      <span id="switch-state" aria-hidden="true"></span>
+    </label>
+    <p id="connection"></p>
+    <details id="settings">
+      <summary>Settings</summary>
+      <button type="button" id="disconnect">Disconnect and revoke website access</button>
+    </details>
+  </section>
+  <form id="pair" hidden>
     <p id="pair-info">After pairing, the add-on can send the requested page's address, text, and control details to the companion service on this computer.</p>
     <label for="code">Pairing code</label>
     <input id="code" aria-describedby="pair-info" required pattern="[a-f0-9]{32}" autocomplete="off" spellcheck="false">
     <button type="submit">Pair and allow website access</button>
-    <button type="button" id="disconnect">Disconnect</button>
   </form>
   <p id="status" role="status"></p>
 </body>

@@ -1,50 +1,41 @@
-const title = document.querySelector("#title");
 const status = document.querySelector("#status");
-const buttons = [...document.querySelectorAll("button[data-action]")];
-
-async function initialize() {
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (!Number.isInteger(tab?.id)) {
-    status.textContent = "No active tab found.";
-    return;
-  }
-
-  title.textContent = tab.title || "Current tab";
-  async function run(action) {
-    try {
-      const [result] = await browser.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: controlPage,
-        args: [action]
-      });
-      status.textContent = result?.result || "This action is unavailable in the current tab.";
-    } catch {
-      status.textContent = "This page cannot be controlled. Open the add-on on a regular website.";
-    }
-  }
-
-  for (const button of buttons) {
-    button.disabled = false;
-    button.addEventListener("click", () => run(button.dataset.action));
-  }
-
-}
-
-for (const button of buttons) {
-  button.disabled = true;
-}
-initialize().catch(() => {
-  status.textContent = "Could not read the current tab.";
-});
+const pairForm = document.querySelector("#pair");
+const paired = document.querySelector("#paired");
+const enabled = document.querySelector("#enabled");
+const connection = document.querySelector("#connection");
+const switchState = document.querySelector("#switch-state");
+const disconnect = document.querySelector("#disconnect");
 
 const field = document.querySelector("#code");
 
 async function updatePairingStatus() {
-  const { bridgeCode } = await browser.storage.local.get("bridgeCode");
-  status.textContent = bridgeCode ? "Paired. Commands apply to the active Firefox tab." : "";
+  const { bridgeCode, commandsEnabled } = await browser.storage.local.get(["bridgeCode", "commandsEnabled"]);
+  paired.hidden = !bridgeCode;
+  pairForm.hidden = Boolean(bridgeCode);
+  enabled.checked = commandsEnabled !== false;
+  switchState.textContent = enabled.checked ? "On" : "Off";
+  connection.textContent = enabled.checked ? "Paired. Local commands are enabled." :
+    "Paused. Your pairing is saved.";
 }
 
-document.querySelector("#pair").addEventListener("submit", async event => {
+enabled.addEventListener("change", async () => {
+  enabled.disabled = true;
+  disconnect.disabled = true;
+  const next = enabled.checked;
+  status.textContent = "";
+  try {
+    await browser.runtime.sendMessage({ type: "set-commands-enabled", enabled: next });
+    await updatePairingStatus();
+  } catch {
+    enabled.checked = !next;
+    status.textContent = "Could not change local control.";
+  } finally {
+    enabled.disabled = false;
+    disconnect.disabled = false;
+  }
+});
+
+pairForm.addEventListener("submit", async event => {
   event.preventDefault();
   const code = field.value;
   field.value = "";
@@ -58,19 +49,24 @@ document.querySelector("#pair").addEventListener("submit", async event => {
     }
     await browser.runtime.sendMessage({ type: "pair", code });
     await updatePairingStatus();
+    status.textContent = "";
   } catch {
     status.textContent = "Pairing failed. Check the local service and pairing code.";
   }
 });
 
-document.querySelector("#disconnect").addEventListener("click", async () => {
+disconnect.addEventListener("click", async () => {
   try {
     await browser.runtime.sendMessage({ type: "disconnect" });
     await browser.permissions.remove({ origins: ["http://*/*", "https://*/*"] });
+    document.querySelector("#settings").open = false;
+    await updatePairingStatus();
     status.textContent = "Disconnected. Website access was revoked.";
   } catch {
     status.textContent = "Could not complete disconnection.";
   }
 });
 
-void updatePairingStatus();
+updatePairingStatus().catch(() => {
+  status.textContent = "Could not read the pairing status.";
+});

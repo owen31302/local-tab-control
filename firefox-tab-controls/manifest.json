@@ -1,17 +1,27 @@
 {
   "manifest_version": 3,
   "name": "Local Tab Control",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Read and control Firefox tabs through a local companion service.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": [
     "activeTab",
     "scripting",
     "storage",
-    "alarms"
+    "alarms",
+    "downloads"
   ],
   "action": {
     "default_title": "Local Tab Control",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "browser_specific_settings": {
     "gecko": {

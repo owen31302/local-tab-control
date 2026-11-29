@@ -16,10 +16,65 @@ h1 {
   overflow-wrap: anywhere;
 }
 
-.actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+[hidden] {
+  display: none !important;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  cursor: pointer;
+}
+
+.switch-row input {
+  appearance: none;
+  display: inline-grid;
+  align-items: center;
+  width: 36px;
+  height: 20px;
+  margin: 0 0 0 auto;
+  padding: 2px;
+  border: 1px solid GrayText;
+  border-radius: 12px;
+  color: GrayText;
+  cursor: pointer;
+}
+
+.switch-row input::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.switch-row input:checked {
+  justify-items: end;
+  border-color: Highlight;
+  background: Highlight;
+  color: HighlightText;
+}
+
+#switch-state {
+  min-width: 3ch;
+}
+
+#connection {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+details {
+  margin-top: 12px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+#disconnect {
+  margin-top: 8px;
 }
 
 button {
@@ -33,7 +88,10 @@ button:disabled {
 }
 
 #status {
-  min-height: 1.4em;
+  margin: 0;
+}
+
+#status:not(:empty) {
   margin: 12px 0 0;
 }
 
