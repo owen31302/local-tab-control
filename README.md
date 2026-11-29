@@ -2,11 +2,38 @@
 
 Read and interact with pages in your existing Firefox session using a command-line client and a companion service on the same Linux computer. Control tabs, fill forms, wait for page conditions, and save screenshots or downloads.
 
-## Installation
+## Requirements
 
-Download the Linux companion ZIP from [Releases](https://github.com/owen31302/local-tab-control/releases), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.txt). It requires desktop Firefox 142 or later, Python 3.10 or later, and a systemd user session. Pair the add-on with the companion from its Firefox toolbar popup.
+Desktop Firefox 142 or later on Linux, Python 3.10 or later, and a systemd user session. The Firefox extension and its companion must run on the same computer. Use the v1.4.3 companion with the v1.4.3 extension.
 
-Use the v1.4.3 companion with the v1.4.3 add-on. For development, Firefox can load `firefox-tab-controls/manifest.json` through `about:debugging`. Use `firefox-tab-bridge --help` to list commands.
+## Quick setup with Codex
+
+1. Install [Local Tab Control for Firefox](https://addons.mozilla.org/en-US/firefox/addon/local-tab-control/) when it is available on Mozilla Add-ons.
+2. Paste the prompt below into Codex or an AI agent that can run terminal commands on the same Linux computer.
+3. When the agent finishes installing the companion, display the pairing code in your local terminal. Enter it in the Firefox toolbar popup and select **Pair and allow website access**. Keep the code out of chat.
+4. Tell the agent when you are paired so it can verify the connection.
+
+```text
+Set up Local Tab Control on this Linux computer.
+
+Download the Linux companion ZIP from
+https://github.com/owen31302/local-tab-control/releases/tag/v1.4.3
+and follow the included INSTALL.txt. Run the installer as my regular
+user and check that the local service is running.
+
+Tell me how to display the pairing code in my local terminal. Wait
+for me to enter it in the Firefox extension and approve website access.
+
+After I confirm pairing, ask me to open http://127.0.0.1:47653/test in
+Firefox and leave it active. Then use the companion CLI to read the
+test page and tell me whether the connection works.
+```
+
+## Manual installation
+
+Download the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.3/local-tab-control-linux-1.4.3.zip), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.txt).
+
+For development, Firefox can load `firefox-tab-controls/manifest.json` through `about:debugging`. Run `firefox-tab-bridge --help` to list commands.
 
 ## Privacy
 
