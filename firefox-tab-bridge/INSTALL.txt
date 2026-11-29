@@ -1,4 +1,4 @@
-Local Tab Control Linux Companion 1.4.0
+Local Tab Control Linux Companion 1.4.3
 Linux companion service setup
 
 Requirements
@@ -19,8 +19,7 @@ Install and pair
 
   The service starts with your Linux user session. A permanently installed
   add-on keeps its pairing after Firefox restarts. Keep the code private.
-  Companion 1.4.0 works with Local Tab Control 1.4.2. The labels in
-  this guide are for the English add-on interface introduced in 1.4.1.
+  Use companion version 1.4.3 with add-on version 1.4.3.
 
 Test the connection
   Open http://127.0.0.1:47653/test in Firefox and leave the tab active.
@@ -40,6 +39,18 @@ Test the connection
   For other pages, choose a control index from a fresh read result.
   Specify the page URL without its query string or fragment. CLI read
   results can contain page data. Use a private temporary file if you save one.
+
+Additional commands
+  Run firefox-tab-bridge --help to list commands and add --help after a
+  command name for its arguments. On the target tab, open and dismiss the
+  Local Tab Control toolbar popup before using a screenshot command.
+  The fixture at http://127.0.0.1:47653/test/element-actions can be used to
+  test locators, scrolling, focus, double-clicks, typing, and Shadow DOM.
+
+  Native right-click is optional. It requires an X11 desktop session, xprop,
+  libX11, libXtst, and Firefox in the foreground at 1x scale. Run
+  arm-right-click to grant one click for the expected page. The grant expires
+  after five minutes. Use context-menu to trigger a page's own menu handler.
 
 Stop and troubleshoot
   Use the toolbar's disconnect button to remove pairing and website access.

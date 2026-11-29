@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Local Tab Control Element Actions Test</title>
+<h1>Element actions test</h1>
+<section id="filters">
+  <button type="button" class="filter">Alpha action</button>
+  <button type="button" class="filter">Beta action</button>
+</section>
+<div style="height: 1600px"></div>
+<section id="action-targets">
+  <label for="test-input">Sample text field</label>
+  <input id="test-input" data-testid="text-field">
+  <p id="focus-result">Waiting for focus</p>
+  <p id="typing-result">Waiting for typing</p>
+  <button type="button" data-testid="double-target">Double-click this button</button>
+  <p id="double-result">Waiting for double-click</p>
+  <div id="shadow-host"></div>
+  <p id="shadow-result">Waiting for Shadow DOM click</p>
+</section>
+<script>
+  const input = document.querySelector("#test-input");
+  const typing = [];
+  input.addEventListener("focus", () => {
+    document.querySelector("#focus-result").textContent = "Focus received";
+  });
+  for (const type of ["keydown", "keypress", "beforeinput", "input", "keyup"]) {
+    input.addEventListener(type, event => {
+      typing.push(type + ":" + (event.key ?? event.data));
+      document.querySelector("#typing-result").textContent = typing.join(" ");
+    });
+  }
+  const doubleTarget = document.querySelector("[data-testid='double-target']");
+  const clicks = [];
+  doubleTarget.addEventListener("click", event => clicks.push(event.detail));
+  doubleTarget.addEventListener("dblclick", event => {
+    document.querySelector("#double-result").textContent =
+      "Clicks " + clicks.join(",") + "; double-click " + event.detail;
+  });
+  const outer = document.querySelector("#shadow-host").attachShadow({ mode: "open" });
+  const innerHost = document.createElement("div");
+  outer.append(innerHost);
+  const inner = innerHost.attachShadow({ mode: "open" });
+  inner.innerHTML = '<label for="shadow-input">Shadow text field</label><input id="shadow-input">' +
+    '<button type="button" data-testid="shadow-action">Shadow action</button>';
+  inner.querySelector("button").addEventListener("click", () => {
+    document.querySelector("#shadow-result").textContent = "Shadow DOM click received";
+  });
+</script>
+</html>

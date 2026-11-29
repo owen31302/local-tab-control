@@ -28,7 +28,8 @@ if [ -e "$service_dir/$service" ] && ! cmp -s "$source_dir/public.service" "$ser
 fi
 
 mkdir -p "$install_dir" "$bin_dir" "$service_dir"
-install -m 0644 "$source_dir/bridge.py" "$source_dir/test-page.html" "$install_dir/"
+install -m 0644 "$source_dir/bridge.py" "$source_dir/native_click.py" "$source_dir/test-page.html" \
+  "$source_dir/test-element-actions.html" "$install_dir/"
 install -m 0755 "$source_dir/bridge-cli.py" "$bin_dir/firefox-tab-bridge"
 install -m 0644 "$source_dir/public.service" "$service_dir/$service"
 

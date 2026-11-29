@@ -1,13 +1,131 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Firefox Local Test Page</title>
+<title>Local Tab Control - Native Right-Click Test</title>
 <h1>Firefox Local Test Page</h1>
 <label for="demo">Test text</label>
 <input id="demo" type="text">
-<button id="check" type="button">Verify test text</button>
-<p id="result" role="status">Waiting for the test</p>
+<button id="check" type="button">Check test text</button>
+<p id="result" role="status">Waiting for the test.</p>
+<button id="native-right-click-target" type="button">Native right-click target</button>
+<p id="native-result" role="status">Waiting for a trusted right-click.</p>
+<button id="page-context-target" type="button">Website right-click target</button>
+<div id="page-context-menu" role="menu" aria-label="Website actions" hidden>
+  <button type="button" role="menuitem">Example action</button>
+</div>
+<p><label for="upload-test">Local test file</label>
+<input id="upload-test" type="file" accept=".txt"></p>
+<p id="upload-result" role="status">Waiting for test upload.</p>
+<button id="prepare-delayed" type="button">Prepare delayed button</button>
+<button id="delayed-button" type="button" disabled>Click when ready</button>
+<p id="delayed-result" role="status">Waiting for the delayed click.</p>
+<p>
+  <a id="navigation-link" href="/test/navigation">Open navigation test</a>
+  <a id="popup-link" href="/test/popup" target="_blank" rel="opener">Open popup test</a>
+  <a href="/test/download">Download test file</a>
+  <button id="button-download" type="button">Download from page button</button>
+</p>
+<p id="shortcut-result" role="status">Waiting for the test keyboard shortcut.</p>
+<section aria-label="Waiting tests">
+  <button id="start-wait-text" type="button">Start text wait</button>
+  <p id="wait-text" role="status">Waiting for text.</p>
+  <button id="start-wait-visible" type="button">Start visibility wait</button>
+  <p id="wait-visible" hidden>Visibility target</p>
+  <button id="start-wait-hidden" type="button">Start hide wait</button>
+  <p id="wait-hidden">This target will disappear.</p>
+  <button id="start-wait-value" type="button">Start form-value wait</button>
+  <label for="wait-value">Test form value</label>
+  <input id="wait-value" type="text">
+</section>
+<section id="primary-form" aria-label="Primary form">
+  <h2>Primary form</h2>
+  <label><input type="checkbox">Receive updates</label>
+  <label><input type="radio" name="primary-shipping" checked>Standard</label>
+  <label><input type="radio" name="primary-shipping">Express</label>
+  <label for="primary-region">Delivery region</label>
+  <select id="primary-region"><option value="local">Local</option><option value="regional">Regional</option></select>
+  <div role="textbox" aria-label="Notes" contenteditable="true">Original primary note</div>
+  <button type="button">Save settings</button>
+  <p role="status">Primary form waiting.</p>
+</section>
+<section id="secondary-form" aria-label="Secondary form">
+  <h2>Secondary form</h2>
+  <label><input type="checkbox">Receive updates</label>
+  <label><input type="radio" name="secondary-shipping" checked>Standard</label>
+  <label><input type="radio" name="secondary-shipping">Express</label>
+  <label for="secondary-region">Delivery region</label>
+  <select id="secondary-region"><option value="local">Local</option><option value="regional">Regional</option></select>
+  <div role="textbox" aria-label="Notes" contenteditable="true">Original secondary note</div>
+  <button type="button">Save settings</button>
+  <p role="status">Secondary form waiting.</p>
+</section>
+<iframe id="locator-frame" title="Locator test frame" src="/test/frame"></iframe>
 <script>
+const primaryForm = document.querySelector("#primary-form");
+primaryForm.querySelector("button").addEventListener("click", () => {
+  setTimeout(() => {
+    primaryForm.querySelector("[role='status']").textContent = "Primary form saved.";
+  }, 3500);
+});
+const secondaryForm = document.querySelector("#secondary-form");
+secondaryForm.querySelector("button").addEventListener("click", () => {
+  secondaryForm.querySelector("[role='status']").textContent = "Secondary form saved.";
+});
+const onDelay = (selector, callback) => {
+  document.querySelector(selector).addEventListener("click", () => setTimeout(callback, 3500));
+};
+onDelay("#start-wait-text", () => {
+  document.querySelector("#wait-text").textContent = "Delayed test text appeared.";
+});
+onDelay("#start-wait-visible", () => {
+  document.querySelector("#wait-visible").hidden = false;
+});
+onDelay("#start-wait-hidden", () => {
+  document.querySelector("#wait-hidden").hidden = true;
+});
+onDelay("#start-wait-value", () => {
+  document.querySelector("#wait-value").value = "Firefox wait succeeded";
+});
+document.addEventListener("keydown", event => {
+  if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    document.querySelector("#shortcut-result").textContent = "Website shortcut received.";
+  }
+});
+document.querySelector("#button-download").addEventListener("click", () => {
+  location.assign("/test/button-download");
+});
+const delayed = document.querySelector("#delayed-button");
+const delayedResult = document.querySelector("#delayed-result");
+document.querySelector("#prepare-delayed").addEventListener("click", () => {
+  delayed.disabled = true;
+  delayedResult.textContent = "Waiting for the button to become enabled.";
+  setTimeout(() => {
+    delayed.disabled = false;
+    delayedResult.textContent = "Delayed button is enabled.";
+  }, 5000);
+});
+delayed.addEventListener("click", () => {
+  delayedResult.textContent = "Delayed button clicked after it became enabled.";
+});
+document.querySelector("#upload-test").addEventListener("change", async event => {
+  const output = document.querySelector("#upload-result");
+  try {
+    const response = await fetch("/test/upload", { method: "POST", body: event.target.files[0] });
+    output.textContent = response.ok ? "Local server received the test file." : "Test file rejected.";
+  } catch {
+    output.textContent = "Test upload failed.";
+  }
+});
+document.querySelector("#page-context-target").addEventListener("contextmenu", event => {
+  event.preventDefault();
+  document.querySelector("#page-context-menu").hidden = false;
+});
+document.querySelector("#native-right-click-target").addEventListener("contextmenu", event => {
+  if (event.isTrusted && event.button === 2) {
+    document.querySelector("#native-result").textContent = "Trusted native right-click received.";
+  }
+});
 document.querySelector("#check").addEventListener("click", () => {
   const valid = document.querySelector("#demo").value === "Firefox bridge test";
   document.querySelector("#result").textContent = valid ? "Click and form fill succeeded." : "The test text did not match.";
