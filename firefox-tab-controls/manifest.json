@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Local Tab Control",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Read and control Firefox tabs through a local companion service.",
   "icons": {
     "48": "icons/icon-48.png",
