@@ -1,16 +1,16 @@
 # Local Tab Control
 
-Read visible page content, click supported controls, and fill standard text fields in your existing Firefox session. The companion service runs on the same Linux computer.
+Read and interact with pages in your existing Firefox session using a command-line client and a companion service on the same Linux computer. Control tabs, fill forms, wait for page conditions, and save screenshots or downloads.
 
 ## Installation
 
-Download the Linux companion ZIP from [Releases](https://github.com/owen31302/firefox-tab-controls/releases), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.txt). The package includes the installer, command-line client, and a local test page. It requires desktop Firefox 142 or later, Python 3.10 or later, and a systemd user session.
+Download the Linux companion ZIP from [Releases](https://github.com/owen31302/local-tab-control/releases), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.txt). It requires desktop Firefox 142 or later, Python 3.10 or later, and a systemd user session. Pair the add-on with the companion from its Firefox toolbar popup.
 
-The add-on is pending Mozilla signing. Local Tab Control 1.4.2 has an English toolbar interface and works with the v1.4.0 Linux companion.
+Use the v1.4.3 companion with the v1.4.3 add-on. For development, Firefox can load `firefox-tab-controls/manifest.json` through `about:debugging`. Use `firefox-tab-bridge --help` to list commands.
 
 ## Privacy
 
-The companion listens on `127.0.0.1`. Commands require a pairing code. Requested page content can be returned to an authorized local client. You can disconnect from the Firefox toolbar.
+The companion listens on loopback at `127.0.0.1` and authenticates commands with a pairing code. Requested text, screenshots, and form and tab data can be shared with the paired local client. The project includes no telemetry or cloud service. Use the toolbar’s On/Off switch to pause or resume local commands while keeping the pairing. To remove the pairing and revoke website permissions, choose Disconnect under Settings.
 
 ## License
 
