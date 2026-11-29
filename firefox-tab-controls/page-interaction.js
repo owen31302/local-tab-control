@@ -1,4 +1,4 @@
-async function interactWithPage(action, options) {
+async function interactWithPage(action, options, clickId) {
   const normalize = value => String(value ?? "").replace(/\s+/g, " ").trim();
   const page = `${location.origin}${location.pathname}`;
   if (options.page !== page) {
@@ -451,6 +451,11 @@ async function interactWithPage(action, options) {
   }
 
   if (["click", "click-wait", "click-locator", "double-click"].includes(action)) {
+    async function checkClickAllowed(commit = false) {
+      if (await browser.runtime.sendMessage({ type: "check-waiting-click", id: clickId, commit }) !== true) {
+        throw new Error("CONTROL_PAUSED");
+      }
+    }
     const usesLocator = ["click-locator", "double-click"].includes(action);
     if (!usesLocator && ((action === "click" && options.revision !== revision) ||
         typeof options.label !== "string" || (action === "click-wait" && !options.label.trim()))) {
@@ -463,6 +468,7 @@ async function interactWithPage(action, options) {
     const started = performance.now();
     let previous;
     while (performance.now() - started < 8000) {
+      await checkClickAllowed();
       if (page !== location.origin + location.pathname || document.visibilityState !== "visible") {
         throw new Error("TARGET_CHANGED");
       }
@@ -504,6 +510,12 @@ async function interactWithPage(action, options) {
           const bounds = [left, top, right, bottom];
           if (previous?.element === element &&
               bounds.every((point, i) => Math.abs(point - previous.bounds[i]) < 0.5)) {
+            await checkClickAllowed(true);
+            if (!element.isConnected || page !== location.origin + location.pathname ||
+                document.visibilityState !== "visible" || !isVisible(element) || !isEnabled(element) ||
+                !receivesPoint(element, hitTest(owner, x, y))) {
+              throw new Error("TARGET_CHANGED");
+            }
             if (action === "double-click") {
               const view = owner.defaultView;
               const send = (type, detail, buttons = 0) => element.dispatchEvent(new view.MouseEvent(type, {

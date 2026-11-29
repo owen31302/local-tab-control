@@ -7,6 +7,11 @@
   <button type="button" class="filter">Alpha action</button>
   <button type="button" class="filter">Beta action</button>
 </section>
+<section aria-label="Pause test">
+  <button id="enable-pause-target" type="button">Enable waiting click target</button>
+  <button id="pause-click-target" type="button" disabled>Waiting click target</button>
+  <p id="pause-test-result" role="status">Clicks received: 0</p>
+</section>
 <div style="height: 1600px"></div>
 <section id="action-targets">
   <label for="test-input">Sample text field</label>
@@ -19,6 +24,15 @@
   <p id="shadow-result">Waiting for Shadow DOM click</p>
 </section>
 <script>
+  const waitingTarget = document.querySelector("#pause-click-target");
+  const waitingResult = document.querySelector("#pause-test-result");
+  let waitingClicks = 0;
+  document.querySelector("#enable-pause-target").addEventListener("click", () => {
+    waitingTarget.disabled = false;
+  });
+  waitingTarget.addEventListener("click", () => {
+    waitingResult.textContent = "Clicks received: " + ++waitingClicks;
+  });
   const input = document.querySelector("#test-input");
   const typing = [];
   input.addEventListener("focus", () => {

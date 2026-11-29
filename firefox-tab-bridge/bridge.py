@@ -220,6 +220,9 @@ footer { bottom: 0; background: #993366; }
             return
 
         if route == "queue" and suffix in ACTIONS:
+            if pending is not None and now < pending[1]:
+                self.send_error(409, "Another Firefox command is waiting in the queue")
+                return
             pending = ({"action": suffix}, now + 45)
             self.respond(204)
             return

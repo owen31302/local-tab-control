@@ -2,6 +2,7 @@ const ROOT = "http://127.0.0.1:47653";
 const ALARM = "local-bridge";
 const TEST_PAGE = ROOT + "/test";
 const PAGE_ACTIONS = ["top", "bottom", "highlight", "clear"];
+const WAITING_CLICK_ACTIONS = ["click", "click-wait", "click-locator", "double-click", "click-download"];
 const TARGETED_ACTIONS = [
   "read-page", "video-stats", "click", "fill", "reload", "context-menu",
   "right-click-test", "right-click", "click-wait", "upload", "locate", "click-locator",
@@ -12,7 +13,12 @@ let timer;
 let polling = false;
 let pauseRequested = false;
 let pauseRevision = 0;
+let activeClick;
 const PAUSED_RESULT = "Local control is paused. Turn it on in the Firefox toolbar and try again.";
+
+function wasPaused(revision) {
+  return pauseRequested || revision !== pauseRevision;
+}
 
 async function request(path, code, payload) {
   const response = await fetch(ROOT + path, {
@@ -127,16 +133,22 @@ async function waitForDownload(id, performed) {
   throw new Error("DOWNLOAD_WAIT_TIMEOUT");
 }
 
-function executeInTab(tab, action, options) {
+function executeInTab(tab, action, options, click) {
   const pageAction = PAGE_ACTIONS.includes(action);
-  return browser.scripting.executeScript({
+  if (click) {
+    if (wasPaused(click.revision)) throw new Error("CONTROL_PAUSED");
+    click.tabId = tab.id;
+  }
+  const execution = browser.scripting.executeScript({
     target: { tabId: tab.id },
     func: pageAction ? controlPage : interactWithPage,
-    args: pageAction ? [action] : [action, options]
+    args: pageAction ? [action] : [action, options, click?.id ?? null]
   });
+  if (click) click.executing = execution;
+  return execution;
 }
 
-async function clickAndTrackDownload(tab, options) {
+async function clickAndTrackDownload(tab, options, click) {
   const expected = httpUrl(options.url).href;
   const source = new URL(tab.url);
   const matches = new Set();
@@ -158,7 +170,7 @@ async function clickAndTrackDownload(tab, options) {
     const [result] = await executeInTab(tab, "click-locator", {
       page: options.page,
       locator: options.locator
-    });
+    }, click);
     if (result?.result?.performed !== "click") {
       throw new Error(result?.error?.message ?? "NO_RESULT");
     }
@@ -182,7 +194,7 @@ async function clickAndTrackDownload(tab, options) {
   }
 }
 
-async function controlActiveTab(action, options = {}) {
+async function controlActiveTab(action, options = {}, click) {
   if (action === "list-tabs") {
     const tabs = await browser.tabs.query({ hidden: false });
     return { tabs: tabs.filter(item => !item.incognito && /^https?:/.test(item.url || ""))
@@ -269,7 +281,7 @@ async function controlActiveTab(action, options = {}) {
     return waitForDownload(id, "download");
   }
   if (action === "click-download") {
-    return clickAndTrackDownload(tab, options);
+    return clickAndTrackDownload(tab, options, click);
   }
   if (action === "browser-shortcut") {
     switch (options.shortcut) {
@@ -303,7 +315,7 @@ async function controlActiveTab(action, options = {}) {
 
   let result;
   try {
-    [result] = await executeInTab(tab, action, options);
+    [result] = await executeInTab(tab, action, options, click);
   } catch (error) {
     // A click that navigates can end the old document before its reply arrives.
     if (wait !== "navigation" || !/abort|destroy|unload|removed|closed/i.test(error.message)) {
@@ -326,6 +338,7 @@ async function controlActiveTab(action, options = {}) {
     if (linkUrl !== destination || !current.active || current.url !== tab.url) {
       throw new Error("POPUP_LINK_CHANGED");
     }
+    if (wasPaused(click.revision)) throw new Error("CONTROL_PAUSED");
     const opened = await browser.tabs.create({ windowId: tab.windowId, url: linkUrl, active: true });
     const deadline = Date.now() + 12000;
     while (Date.now() < deadline) {
@@ -361,16 +374,18 @@ async function poll() {
       return;
     }
     if (commandsEnabled === false || current.commandsEnabled === false ||
-        pauseRequested || revision !== pauseRevision) {
+        wasPaused(revision)) {
       await reportPaused(bridgeCode, id);
       return;
     }
 
     let result;
+    activeClick = WAITING_CLICK_ACTIONS.includes(action) ? { id, revision } : undefined;
     try {
-      result = await controlActiveTab(action, options);
+      result = await controlActiveTab(action, options, activeClick);
     } catch (error) {
       const messages = {
+        CONTROL_PAUSED: PAUSED_RESULT,
         NO_TAB: "No eligible active tab was found.",
         UNAVAILABLE_PAGE: "Firefox did not expose the active tab's address, or the tab is not a regular website.",
         WRONG_PAGE: "The active tab does not match the requested page. The action was canceled.",
@@ -413,7 +428,8 @@ async function poll() {
       result = Object.hasOwn(messages, error.message)
         ? messages[error.message] : "Firefox could not perform this action on the current page.";
     }
-    if (pauseRequested || revision !== pauseRevision) {
+    // Return completed click results even if Off was pressed during follow-up.
+    if (wasPaused(revision) && !activeClick?.authorized) {
       await reportPaused(bridgeCode, id);
     } else {
       await request(id ? `/result/${id}` : "/result", bridgeCode,
@@ -422,6 +438,7 @@ async function poll() {
   } catch {
     // The local service can be stopped independently of Firefox.
   } finally {
+    activeClick = undefined;
     polling = false;
   }
 }
@@ -440,6 +457,7 @@ async function setCommandsEnabled(enabled) {
       pauseRequested = false;
       throw error;
     }
+    await activeClick?.executing?.catch(() => {});
     return;
   }
 
@@ -479,6 +497,13 @@ browser.alarms.onAlarm.addListener(alarm => {
 });
 browser.runtime.onStartup.addListener(restorePairing);
 browser.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type === "check-waiting-click") {
+    const click = activeClick;
+    const allowed = Boolean(click?.id && click.id === message.id && sender.tab?.id === click.tabId &&
+      sender.frameId === 0 && !wasPaused(click.revision));
+    if (allowed && message.commit === true) click.authorized = true;
+    return Promise.resolve(allowed);
+  }
   if (sender.url !== browser.runtime.getURL("popup.html")) {
     return undefined;
   }

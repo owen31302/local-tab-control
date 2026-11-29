@@ -9,7 +9,7 @@ import stat
 import sys
 import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -285,7 +285,12 @@ def main():
     elif args.command == "wait-popup":
         execute("wait-popup", code, {"page": args.page, "destination": args.destination})
     elif args.command in TAB_ACTIONS:
-        post("/queue/" + args.command, code)
+        try:
+            post("/queue/" + args.command, code)
+        except HTTPError as error:
+            if error.code == 409:
+                raise ValueError("Another Firefox command is waiting in the queue. Try again shortly.") from None
+            raise
         print("Action queued for Firefox.")
     else:
         snapshot = json.loads(args.snapshot.read_text(encoding="utf-8"))
