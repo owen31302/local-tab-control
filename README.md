@@ -34,6 +34,14 @@ Firefox and leave it active. Then use the companion CLI to read the
 test page and tell me whether the connection works.
 ```
 
+### Interface previews
+
+<img src="docs/screenshots/local-tab-control-pair.jpg" alt="Pairing setup with an empty pairing code field in the Firefox toolbar popup" width="850">
+
+<img src="docs/screenshots/local-tab-control-on.jpg" alt="Local Tab Control switched On with local commands enabled" width="850">
+
+<img src="docs/screenshots/local-tab-control-off.jpg" alt="Local Tab Control switched Off with the pairing saved" width="850">
+
 ## Manual installation
 
 Download the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.4/local-tab-control-linux-1.4.4.zip), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.md).
