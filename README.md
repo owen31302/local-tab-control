@@ -1,5 +1,7 @@
 <img src="firefox-tab-controls/icons/icon-128.png" alt="Local Tab Control logo" width="80" height="80">
 
+[![Regression tests](https://github.com/owen31302/local-tab-control/actions/workflows/regression-tests.yml/badge.svg?branch=main&event=push)](https://github.com/owen31302/local-tab-control/actions/workflows/regression-tests.yml?query=branch%3Amain)
+
 # Local Tab Control
 
 Read and interact with pages in your existing Firefox session using a command-line client and a companion service on the same Linux computer. Control tabs, fill forms, wait for page conditions, and save screenshots or downloads.
