@@ -31,7 +31,7 @@ test page and tell me whether the connection works.
 
 ## Manual installation
 
-Download the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.3/local-tab-control-linux-1.4.3.zip), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.txt).
+Download the [Linux companion ZIP](https://github.com/owen31302/local-tab-control/releases/download/v1.4.3/local-tab-control-linux-1.4.3.zip), extract it, and follow the [installation guide](firefox-tab-bridge/INSTALL.md).
 
 For development, Firefox can load `firefox-tab-controls/manifest.json` through `about:debugging`. Run `firefox-tab-bridge --help` to list commands.
 
